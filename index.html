@@ -1,0 +1,2173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KOVA ROBOTICS — Jasa Rakit Alat Custom &amp; Otomasi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-app: #e7ecf4;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --bg-input: #f8fafc;
+            --border-card: #cbd5e1;
+            --border-strong: #94a3b8;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-soft: #64748b;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --primary-soft: #eff6ff;
+            --primary-border: #bfdbfe;
+            --accent-red: #dc2626;
+            --accent-red-hover: #b91c1c;
+            --accent-red-soft: #fef2f2;
+            --accent-red-border: #fecaca;
+            --success: #059669;
+            --success-hover: #047857;
+            --success-soft: #ecfdf5;
+            --warn-bg: #fffbeb;
+            --warn-border: #fde68a;
+            --warn-text: #78350f;
+            --shadow-surface: 0 8px 24px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.05);
+            --shadow-card: 0 10px 26px -5px rgba(15, 23, 42, 0.11), 0 3px 8px -2px rgba(15, 23, 42, 0.06);
+            --shadow-card-hover: 0 18px 34px -6px rgba(29, 78, 216, 0.18), 0 6px 14px -3px rgba(15, 23, 42, 0.09);
+        }
+
+        html.dark {
+            --bg-app: #090d16;
+            --bg-surface: #111827;
+            --bg-subtle: #1e293b;
+            --bg-input: #172033;
+            --border-card: #283548;
+            --border-strong: #3b4d68;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --text-soft: #64748b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-soft: rgba(37, 99, 235, 0.16);
+            --primary-border: rgba(59, 130, 246, 0.35);
+            --accent-red: #dc2626;
+            --accent-red-hover: #b91c1c;
+            --accent-red-soft: rgba(220, 38, 38, 0.16);
+            --accent-red-border: rgba(248, 113, 113, 0.35);
+            --success: #059669;
+            --success-hover: #047857;
+            --success-soft: rgba(16, 185, 129, 0.16);
+            --warn-bg: rgba(245, 158, 11, 0.12);
+            --warn-border: rgba(245, 158, 11, 0.32);
+            --warn-text: #fde68a;
+            --shadow-surface: 0 10px 28px -4px rgba(0, 0, 0, 0.55), 0 2px 8px -1px rgba(0, 0, 0, 0.4);
+            --shadow-card: 0 12px 30px -5px rgba(0, 0, 0, 0.6), 0 4px 10px -2px rgba(0, 0, 0, 0.45);
+            --shadow-card-hover: 0 20px 38px -6px rgba(37, 99, 235, 0.28), 0 6px 14px -3px rgba(0, 0, 0, 0.6);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .font-mono {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+
+        /* ==================== LAYOUT UTAMA ==================== */
+        .app-shell {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.62);
+            backdrop-filter: blur(3px);
+            z-index: 40;
+        }
+
+        /* ==================== SIDEBAR ==================== */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 276px;
+            background-color: var(--bg-surface);
+            border-right: 1.5px solid var(--border-card);
+            box-shadow: 6px 0 28px rgba(15, 23, 42, 0.08);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            transform: translateX(-105%);
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease;
+        }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        @media (min-width: 1024px) {
+            .sidebar {
+                position: sticky;
+                top: 0;
+                height: 100vh;
+                transform: translateX(0);
+                flex-shrink: 0;
+            }
+        }
+
+        .brand-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2563eb, #1e3a8a);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(29, 78, 216, 0.3);
+        }
+
+        .brand-title {
+            font-weight: 800;
+            font-size: 15px;
+            letter-spacing: -0.01em;
+            color: var(--text-main);
+        }
+
+        .brand-sub {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-card);
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        @media (min-width: 1024px) {
+            .mobile-only {
+                display: none !important;
+            }
+        }
+
+        .nav-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-item {
+            width: 100%;
+            text-align: left;
+            padding: 11px 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 13.5px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid transparent;
+            transition: all 0.18s ease;
+        }
+
+        .nav-item:hover {
+            background-color: var(--bg-subtle);
+            color: var(--text-main);
+        }
+
+        .nav-item.active-blue {
+            background-color: var(--primary-soft);
+            color: var(--primary);
+            border-color: var(--primary-border);
+        }
+
+        .nav-item.active-red {
+            background-color: var(--accent-red-soft);
+            color: var(--accent-red);
+            border-color: var(--accent-red-border);
+        }
+
+        .nav-item.active-dev {
+            background-color: var(--accent-red);
+            color: #ffffff;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-footer {
+            padding-top: 16px;
+            border-top: 1px solid var(--border-card);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .customer-card {
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-card);
+            border-radius: 16px;
+            padding: 14px;
+        }
+
+        .customer-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .label-micro {
+            font-size: 10.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-soft);
+        }
+
+        .link-btn {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .link-btn:hover {
+            text-decoration: underline;
+        }
+
+        .customer-name {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .customer-city {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .device-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            padding: 0 4px;
+        }
+
+        .device-pill {
+            font-weight: 700;
+            color: var(--text-main);
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-card);
+            padding: 3px 8px;
+            border-radius: 999px;
+        }
+
+        /* ==================== MAIN CONTENT & HEADER ==================== */
+        .main-area {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background-color: var(--bg-surface);
+            border-bottom: 1.5px solid var(--border-card);
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .page-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .page-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: none;
+        }
+
+        @media (min-width: 640px) {
+            .page-title {
+                font-size: 18px;
+            }
+            .page-subtitle {
+                display: block;
+            }
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        /* ==================== BUTTONS ==================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 12.5px;
+            font-weight: 700;
+            transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-red {
+            background-color: var(--accent-red);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+        }
+
+        .btn-red:hover {
+            background-color: var(--accent-red-hover);
+        }
+
+        .btn-green {
+            background-color: var(--success);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+        }
+
+        .btn-green:hover {
+            background-color: var(--success-hover);
+        }
+
+        .btn-outline {
+            background-color: var(--bg-surface);
+            color: var(--text-main);
+            border: 1.5px solid var(--border-card);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--bg-subtle);
+            border-color: var(--border-strong);
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        .badge-count {
+            background-color: #ffffff;
+            color: #1e3a8a;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 999px;
+        }
+
+        /* ==================== CONTAINER & SURFACES ==================== */
+        .container {
+            width: 100%;
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 20px 16px 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        @media (min-width: 640px) {
+            .container {
+                padding: 24px 24px 48px;
+            }
+        }
+
+        .surface-box {
+            background-color: var(--bg-surface);
+            border: 1.5px solid var(--border-card);
+            border-radius: 22px;
+            padding: 22px;
+            box-shadow: var(--shadow-surface);
+        }
+
+        @media (min-width: 640px) {
+            .surface-box {
+                padding: 28px;
+            }
+        }
+
+        .hero-box {
+            background: linear-gradient(135deg, var(--bg-surface) 0%, var(--primary-soft) 65%, var(--accent-red-soft) 100%);
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background-color: var(--primary-soft);
+            border: 1px solid var(--primary-border);
+            color: var(--primary);
+            font-size: 11.5px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .dot-green {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #10b981;
+            display: inline-block;
+        }
+
+        .hero-title {
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1.3;
+            color: var(--text-main);
+            margin-bottom: 10px;
+            max-width: 640px;
+        }
+
+        @media (min-width: 640px) {
+            .hero-title {
+                font-size: 28px;
+            }
+        }
+
+        .hero-desc {
+            font-size: 13.5px;
+            line-height: 1.65;
+            color: var(--text-muted);
+            max-width: 620px;
+            margin-bottom: 18px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* ==================== FILTER BAR ==================== */
+        .filter-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        @media (min-width: 768px) {
+            .filter-bar {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+        }
+
+        .chip-row {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+        }
+
+        .chip-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        .chip {
+            padding: 8px 14px;
+            border-radius: 11px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            background-color: var(--bg-surface);
+            color: var(--text-muted);
+            border: 1.5px solid var(--border-card);
+            transition: all 0.15s ease;
+        }
+
+        .chip.active {
+            background-color: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 9px 14px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border-card);
+            background-color: var(--bg-surface);
+            color: var(--text-main);
+            font-size: 12.5px;
+            font-weight: 600;
+            outline: none;
+        }
+
+        @media (min-width: 768px) {
+            .search-input {
+                width: 250px;
+            }
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+        }
+
+        /* ==================== PRODUCT GRID & CARDS ==================== */
+        .product-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 640px) {
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .product-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .product-card {
+            background-color: var(--bg-surface);
+            border: 1.5px solid var(--border-card);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: var(--shadow-card-hover);
+        }
+
+        .card-media {
+            position: relative;
+            height: 185px;
+            background-color: var(--bg-subtle);
+            overflow: hidden;
+            border-bottom: 1px solid var(--border-card);
+        }
+
+        .card-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background-color: var(--bg-surface);
+            color: var(--text-main);
+            border: 1px solid var(--border-card);
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+
+        .card-body {
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .card-cat {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--primary);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 800;
+            line-height: 1.35;
+            color: var(--text-main);
+        }
+
+        .card-desc {
+            font-size: 12.5px;
+            line-height: 1.6;
+            color: var(--text-muted);
+        }
+
+        .feature-box {
+            padding-top: 10px;
+            border-top: 1px solid var(--border-card);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .feature-heading {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 12px;
+            line-height: 1.45;
+            color: var(--text-muted);
+        }
+
+        .check-mark {
+            color: var(--success);
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .card-footer {
+            padding: 0 18px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .price-info-bar {
+            padding: 9px 12px;
+            border-radius: 12px;
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-card);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+        }
+
+        .price-info-bar span:first-child {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .price-info-bar span:last-child {
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        /* ==================== CUSTOM & GUIDE GRIDS ==================== */
+        .two-col-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (min-width: 1024px) {
+            .two-col-grid.custom-split {
+                grid-template-columns: 1.35fr 1fr;
+            }
+            .two-col-grid.equal-split {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .field-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .field-control {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border-card);
+            background-color: var(--bg-input);
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .field-control:focus {
+            border-color: var(--primary);
+            background-color: var(--bg-surface);
+        }
+
+        textarea.field-control {
+            resize: vertical;
+            min-height: 120px;
+            line-height: 1.6;
+        }
+
+        .notice-box {
+            padding: 14px;
+            border-radius: 14px;
+            background-color: var(--warn-bg);
+            border: 1px solid var(--warn-border);
+            color: var(--warn-text);
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+        .step-num {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background-color: var(--primary-soft);
+            border: 1px solid var(--primary-border);
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        /* ==================== DRAWER & MODALS ==================== */
+        .drawer-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.62);
+            backdrop-filter: blur(3px);
+            z-index: 60;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .drawer-panel {
+            width: 100%;
+            max-width: 430px;
+            height: 100%;
+            background-color: var(--bg-surface);
+            border-left: 1.5px solid var(--border-card);
+            padding: 22px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: -10px 0 32px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.65);
+            backdrop-filter: blur(3px);
+            z-index: 70;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 440px;
+            background-color: var(--bg-surface);
+            border: 1.5px solid var(--border-card);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .cart-item {
+            padding: 12px 14px;
+            border-radius: 14px;
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-card);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .qty-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-card);
+            color: var(--text-main);
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        .receipt-pre {
+            padding: 14px;
+            border-radius: 14px;
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-card);
+            color: var(--text-main);
+            font-size: 11.5px;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            max-height: 230px;
+            overflow-y: auto;
+        }
+
+        /* ==================== DEV TABLE ==================== */
+        .dev-grid-4 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        @media (min-width: 640px) {
+            .dev-grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .dev-grid-4 {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .dev-summary-bar {
+            padding: 16px 18px;
+            border-radius: 16px;
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            color: #f8fafc;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border-card);
+            vertical-align: top;
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 800;
+        }
+
+        /* ==================== TOAST ==================== */
+        #toast-container {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .toast-msg {
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #ffffff;
+            background-color: #0f172a;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        .toast-msg.success {
+            background-color: #059669;
+        }
+
+        .toast-msg.error {
+            background-color: #dc2626;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app" class="app-shell"></div>
+    <div id="toast-container"></div>
+
+    <script>
+        // @ts-nocheck
+        // ==================== KONFIGURASI UTAMA ====================
+        const WHATSAPP_NUMBER = "628164271212";
+        const SECRET_DEV_CODE = "271212";
+        const CUSTOM_NET_PROFIT = 135000;
+        const DEFAULT_SAFETY_BUFFER = 35000;
+
+        const JABODETABEK_AREAS = [
+            "Jakarta Selatan",
+            "Jakarta Pusat",
+            "Jakarta Barat",
+            "Jakarta Timur",
+            "Jakarta Utara",
+            "Kota Bogor",
+            "Kabupaten Bogor",
+            "Kota Depok",
+            "Kota Tangerang",
+            "Kota Tangerang Selatan",
+            "Kabupaten Tangerang",
+            "Kota Bekasi",
+            "Kabupaten Bekasi"
+        ];
+
+        const PACKAGES = [
+            {
+                id: "pkg_rfid",
+                title: "Kunci Pintu & Loker Akses Kartu",
+                category: "Keamanan",
+                badge: "Paling Laris",
+                price: 245000,
+                modalCost: 100000,
+                image: "https://images.unsplash.com/photo-1555664424-778a1e5e1b48?auto=format&fit=crop&w=800&q=80",
+                summary: "Sistem pengunci otomatis menggunakan kartu atau gantungan akses tanpa anak kunci fisik. Cocok untuk pintu kamar, kos, maupun loker pribadi.",
+                publicFeatures: [
+                    "Buka kunci otomatis cukup dengan menempelkan kartu akses",
+                    "Indikator suara dan lampu saat akses diterima atau ditolak",
+                    "Penggerak mekanik pengunci sudah terpasang dan siap dipakai",
+                    "Dapat mendaftarkan lebih dari satu kartu akses"
+                ],
+                secretComponents: [
+                    "NodeMCU ESP8266 / Arduino Nano",
+                    "Modul RFID RC522 + Kartu & Tag",
+                    "Motor Servo SG90 / MG90S",
+                    "Buzzer Aktif + LED Indikator",
+                    "Breadboard / PCB Lubang + Kabel Jumper + Box"
+                ]
+            },
+            {
+                id: "pkg_telegram",
+                title: "Kontrol Perangkat Jarak Jauh via HP",
+                category: "Kontrol Jarak Jauh",
+                badge: "Favorit Tugas",
+                price: 225000,
+                modalCost: 90000,
+                image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80",
+                summary: "Nyalakan atau matikan lampu, kipas, maupun perangkat elektronik dari mana saja lewat chat Telegram selama terhubung internet.",
+                publicFeatures: [
+                    "Kontrol ON/OFF langsung lewat aplikasi Telegram di HP",
+                    "Mendapat balasan status real-time apakah alat menyala atau mati",
+                    "Mendukung hingga 2–4 jalur perangkat terpisah",
+                    "Praktis tanpa perlu menginstal aplikasi tambahan"
+                ],
+                secretComponents: [
+                    "NodeMCU ESP8266 WiFi",
+                    "Modul Relay 2 Channel / 4 Channel 5V",
+                    "Kabel Jumper Female-to-Female",
+                    "Terminal Blok + Kabel Power USB",
+                    "Box Project Rapi"
+                ]
+            },
+            {
+                id: "pkg_auto",
+                title: "Tempat Sampah / Wadah Pakan Otomatis",
+                category: "Otomasi",
+                badge: "Siap Pakai",
+                price: 210000,
+                modalCost: 95000,
+                image: "https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=800&q=80",
+                summary: "Tutup wadah terbuka sendiri tanpa sentuhan tangan saat didekati, atau penjadwalan buka-tutup otomatis untuk pakan peliharaan.",
+                publicFeatures: [
+                    "Sensor jarak mendeteksi gerakan tangan secara responsif",
+                    "Tutup terbuka halus dan menutup kembali setelah beberapa detik",
+                    "Hemat daya dan higienis tanpa perlu menyentuh tutup",
+                    "Cocok untuk proyek praktik sekolah maupun penggunaan harian"
+                ],
+                secretComponents: [
+                    "Arduino Uno R3 / Nano + Kabel USB",
+                    "Sensor Ultrasonik HC-SR04",
+                    "Motor Servo SG90 / MG90S",
+                    "Kabel Jumper + Dudukan / Box Rangkaian"
+                ]
+            },
+            {
+                id: "pkg_school",
+                title: "Paket Alat Praktik Sekolah & Kuliah",
+                category: "Edukasi",
+                badge: "Custom Tugas",
+                price: 200000,
+                modalCost: 95000,
+                image: "https://images.unsplash.com/photo-1563770660941-20978e870e26?auto=format&fit=crop&w=800&q=80",
+                summary: "Rakitan alat tugas akhir, lomba karya ilmiah, atau praktik mikrokontroler lengkap dengan kode program yang sudah diuji.",
+                publicFeatures: [
+                    "Dirakit rapi dan diuji jalan sebelum dikirim",
+                    "Termasuk file kode program dan penjelasan alur kerja alat",
+                    "Bisa disesuaikan dengan kebutuhan judul tugas sekolah/kampus",
+                    "Konsultasi penyesuaian fitur sebelum perakitan dimulai"
+                ],
+                secretComponents: [
+                    "Mikrokontroler (Arduino Uno / ESP8266 / ESP32)",
+                    "1–2 Sensor / Aktuator Standar sesuai tugas",
+                    "Kabel Jumper, Resistor, Breadboard/PCB & Box"
+                ]
+            }
+        ];
+
+        // ==================== STORAGE & STATE ====================
+        function loadStorage(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function saveStorage(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (e) {}
+        }
+
+        const savedCustomer = loadStorage('kova_customer_profile', { name: '', city: '', notes: '' });
+        const savedTheme = loadStorage('kova_theme_mode', 'light');
+
+        const state = {
+            darkMode: savedTheme === 'dark',
+            sidebarOpen: false,
+            activeTab: 'catalog',
+            selectedCategory: 'Semua',
+            searchQuery: '',
+            cartOpen: false,
+            cart: [],
+            paymentOption: 'DP 50% (Sisa saat siap kirim)',
+            customer: {
+                name: savedCustomer.name || '',
+                city: savedCustomer.city || '',
+                notes: savedCustomer.notes || ''
+            },
+            welcomeModalOpen: !savedCustomer.name,
+            customForm: {
+                idea: '',
+                estimate: null
+            },
+            receiptModal: null,
+            devModeActive: false,
+            devCalc: {
+                componentCost: 95000,
+                consumablesBuffer: 20000,
+                procurementShipping: 15000,
+                targetProfit: CUSTOM_NET_PROFIT
+            },
+            recordedOrders: loadStorage('kova_owner_orders', []),
+            deviceType: 'PC Desktop'
+        };
+
+        function detectDevice() {
+            const w = window.innerWidth;
+            const ua = navigator.userAgent || '';
+            if (w < 640 || /Mobi|Android|iPhone/i.test(ua)) return 'Handphone';
+            if (w < 1024 || /iPad|Tablet/i.test(ua)) return 'Tablet';
+            if (w < 1440) return 'Laptop';
+            return 'PC Desktop';
+        }
+
+        function syncDeviceInfo() {
+            state.deviceType = detectDevice();
+            const badge = document.getElementById('device-badge-text');
+            if (badge) badge.textContent = state.deviceType;
+        }
+
+        function applyThemeClass() {
+            if (state.darkMode) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        window.toggleDarkMode = function() {
+            state.darkMode = !state.darkMode;
+            saveStorage('kova_theme_mode', state.darkMode ? 'dark' : 'light');
+            applyThemeClass();
+            renderApp();
+        };
+
+        window.addEventListener('resize', syncDeviceInfo);
+        applyThemeClass();
+
+        // ==================== HELPER ====================
+        function formatRupiah(amount) {
+            return 'Rp' + (Number(amount) || 0).toLocaleString('id-ID');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = `toast-msg ${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        window.copyTextFallback = function(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Teks berhasil disalin.', 'success');
+            } catch (e) {
+                showToast('Gagal menyalin otomatis, silakan salin manual.', 'error');
+            }
+            document.body.removeChild(textarea);
+        };
+
+        // ==================== PROFIL PEMESAN ====================
+        window.saveCustomerProfile = function(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('welcome-name');
+            const cityInput = document.getElementById('welcome-city');
+            const name = nameInput ? nameInput.value.trim() : '';
+            const city = cityInput ? cityInput.value.trim() : '';
+
+            if (!name || !city) {
+                showToast('Isi nama dan pilih wilayah Jabodetabek.', 'error');
+                return;
+            }
+
+            state.customer.name = name;
+            state.customer.city = city;
+            state.welcomeModalOpen = false;
+            saveStorage('kova_customer_profile', state.customer);
+            showToast(`Halo ${name}, selamat datang di Kova Robotics!`, 'success');
+            renderApp();
+        };
+
+        window.skipWelcomeModal = function() {
+            state.welcomeModalOpen = false;
+            renderApp();
+        };
+
+        window.updateCustomerField = function(field, value) {
+            state.customer[field] = value;
+            saveStorage('kova_customer_profile', state.customer);
+        };
+
+        // ==================== ANALISIS CUSTOM & DEV TRIGGER ====================
+        function analyzeCustomIdea(rawIdea) {
+            const lower = rawIdea.toLowerCase();
+            const components = ['Mikrokontroler Utama (Arduino / ESP8266 / ESP32)'];
+            const features = [
+                'Dirakit rapi dalam box pelindung dan diuji jalan sebelum dikirim',
+                'Termasuk program siap pakai sesuai alur kerja yang diminta'
+            ];
+            let baseComponentCost = 65000;
+
+            if (/rfid|kartu|tap|ktp|e-ktp|loker|pintu/.test(lower)) {
+                components.push('Modul Pembaca Kartu RFID RC522 + Kartu Akses', 'Motor Penggerak Servo / Solenoid Lock');
+                features.push('Sistem baca kartu akses tanpa kunci fisik beserta penggerak pengunci otomatis');
+                baseComponentCost += 40000;
+            }
+            if (/telegram|wifi|internet|hp|android|web|blynk|iot|jarak jauh/.test(lower)) {
+                components.push('Modul WiFi ESP8266 / ESP32 + Modul Relay');
+                features.push('Koneksi internet untuk kontrol dan pemantauan jarak jauh lewat HP');
+                baseComponentCost += 30000;
+            }
+            if (/lcd|oled|layar|display|tampil|angka/.test(lower)) {
+                components.push('Layar Display LCD 16x2 I2C / OLED 0.96"');
+                features.push('Layar informasi status dan pembacaan data secara langsung pada alat');
+                baseComponentCost += 25000;
+            }
+            if (/tanaman|tanah|air|pompa|siram|kelembaban|suhu|dht/.test(lower)) {
+                components.push('Sensor Kelembaban / Suhu + Pompa Mini 5V & Relay');
+                features.push('Pembacaan kondisi lingkungan otomatis untuk mengaktifkan keluaran');
+                baseComponentCost += 30000;
+            }
+            if (/sampah|jarak|ultrasonik|gerak|sensor|pakan|servo/.test(lower)) {
+                components.push('Sensor Jarak Ultrasonik HC-SR04 + Motor Servo');
+                features.push('Deteksi gerakan/jarak tanpa sentuhan dengan mekanisme buka-tutup halus');
+                baseComponentCost += 25000;
+            }
+            if (/suara|alarm|buzzer|sirine|notifikasi/.test(lower)) {
+                components.push('Buzzer Aktif & Indikator LED');
+                features.push('Peringatan suara dan lampu indikator saat kondisi tertentu terpicu');
+                baseComponentCost += 10000;
+            }
+
+            if (components.length === 1) {
+                components.push('1–2 Sensor / Aktuator Sesuai Spesifikasi', 'Kabel Jumper, PCB & Box Project');
+                features.push('Penyesuaian sensor dan logika kerja sesuai deskripsi kebutuhan');
+                baseComponentCost += 30000;
+            } else {
+                components.push('Kabel Jumper, PCB / Breadboard & Box Project');
+            }
+
+            const totalModalWithBuffer = baseComponentCost + DEFAULT_SAFETY_BUFFER;
+            const minSell = Math.ceil((totalModalWithBuffer + CUSTOM_NET_PROFIT) / 5000) * 5000;
+            const maxSell = minSell + 35000;
+
+            return {
+                projectTitle: 'Proyek Alat Otomasi Custom',
+                rawIdea: rawIdea,
+                publicFeatures: features,
+                secretComponents: components,
+                modalCost: totalModalWithBuffer,
+                price: minSell,
+                maxPrice: maxSell,
+                profit: CUSTOM_NET_PROFIT
+            };
+        }
+
+        window.runCustomEstimate = function() {
+            const raw = (state.customForm.idea || '').trim();
+
+            if (raw === SECRET_DEV_CODE) {
+                state.customForm.idea = '';
+                state.devModeActive = true;
+                state.activeTab = 'dev';
+                showToast('Dev / Owner Mode aktif.', 'success');
+                renderApp();
+                return;
+            }
+
+            if (raw.length < 5) {
+                showToast('Tuliskan gambaran cara kerja alat terlebih dahulu.', 'error');
+                return;
+            }
+
+            const estimate = analyzeCustomIdea(raw);
+            state.customForm.estimate = estimate;
+
+            const now = new Date();
+            state.recordedOrders.unshift({
+                orderId: `SIM-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}-${Math.floor(100 + Math.random() * 900)}`,
+                status: 'Cek Custom',
+                createdAt: now.toLocaleString('id-ID'),
+                customerName: state.customer.name || 'Pengunjung',
+                customerCity: state.customer.city || 'Jabodetabek',
+                paymentOption: 'Belum Checkout',
+                totalSelling: estimate.price,
+                maxSelling: estimate.maxPrice,
+                totalModal: estimate.modalCost,
+                totalProfit: estimate.profit,
+                items: [{
+                    title: estimate.projectTitle,
+                    qty: 1,
+                    rawIdea: estimate.rawIdea,
+                    secretComponents: estimate.secretComponents
+                }]
+            });
+            saveStorage('kova_owner_orders', state.recordedOrders);
+
+            showToast('Ringkasan spesifikasi berhasil disusun.', 'success');
+            renderApp();
+        };
+
+        // ==================== KERANJANG & CHECKOUT ====================
+        window.addPackageToCart = function(pkgId) {
+            const pkg = PACKAGES.find(p => p.id === pkgId);
+            if (!pkg) return;
+
+            const existing = state.cart.find(item => item.id === pkg.id);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                state.cart.push({
+                    id: pkg.id,
+                    title: pkg.title,
+                    qty: 1,
+                    isCustom: false,
+                    rawIdea: '',
+                    publicFeatures: pkg.publicFeatures,
+                    secretComponents: pkg.secretComponents,
+                    price: pkg.price,
+                    maxPrice: pkg.price,
+                    modalCost: pkg.modalCost,
+                    profit: pkg.price - pkg.modalCost
+                });
+            }
+            showToast(`${pkg.title} ditambahkan ke daftar pesanan.`, 'success');
+            renderApp();
+        };
+
+        window.addEstimateToCart = function() {
+            const est = state.customForm.estimate;
+            if (!est) return;
+
+            state.cart.push({
+                id: 'custom_' + Date.now(),
+                title: est.projectTitle,
+                qty: 1,
+                isCustom: true,
+                rawIdea: est.rawIdea,
+                publicFeatures: est.publicFeatures,
+                secretComponents: est.secretComponents,
+                price: est.price,
+                maxPrice: est.maxPrice,
+                modalCost: est.modalCost,
+                profit: est.profit
+            });
+
+            state.customForm.estimate = null;
+            state.customForm.idea = '';
+            state.cartOpen = true;
+            showToast('Request custom dimasukkan ke daftar pesanan.', 'success');
+            renderApp();
+        };
+
+        window.updateCartQuantity = function(itemId, delta) {
+            const idx = state.cart.findIndex(i => i.id === itemId);
+            if (idx === -1) return;
+            state.cart[idx].qty += delta;
+            if (state.cart[idx].qty <= 0) {
+                state.cart.splice(idx, 1);
+            }
+            renderApp();
+        };
+
+        function getCartTotals() {
+            return state.cart.reduce((acc, item) => {
+                acc.qty += item.qty;
+                acc.selling += (item.price || 0) * item.qty;
+                acc.maxSelling += (item.maxPrice || item.price || 0) * item.qty;
+                acc.modal += (item.modalCost || 0) * item.qty;
+                acc.profit += (item.profit || 0) * item.qty;
+                return acc;
+            }, { qty: 0, selling: 0, maxSelling: 0, modal: 0, profit: 0 });
+        }
+
+        function buildPublicCustomerReceipt(orderId) {
+            let itemLines = '';
+            state.cart.forEach((item, index) => {
+                itemLines += `${index + 1}. *${item.title}* (${item.qty}x)\n`;
+                if (item.isCustom && item.rawIdea) {
+                    itemLines += `   ▸ Deskripsi: "${item.rawIdea}"\n`;
+                }
+                if (item.publicFeatures && item.publicFeatures.length > 0) {
+                    item.publicFeatures.slice(0, 3).forEach(feat => {
+                        itemLines += `   ▪ ${feat}\n`;
+                    });
+                }
+            });
+
+            let msg = `Halo *KOVA ROBOTICS*, saya ingin menanyakan rincian biaya & memesan alat:\n\n`;
+            msg += `┏━━━━━━━━━━━━━━━━━━━━━━┓\n`;
+            msg += `  *ID PESANAN: ${orderId}*\n`;
+            msg += `┗━━━━━━━━━━━━━━━━━━━━━━┛\n\n`;
+            msg += `*DATA PEMESAN:*\n`;
+            msg += `▪ Nama: ${state.customer.name}\n`;
+            msg += `▪ Wilayah: ${state.customer.city}\n`;
+            if (state.customer.notes && state.customer.notes.trim()) {
+                msg += `▪ Catatan: ${state.customer.notes.trim()}\n`;
+            }
+            msg += `▪ Rencana Pembayaran: ${state.paymentOption}\n\n`;
+            msg += `*SPESIFIKASI PESANAN:*\n`;
+            msg += `${itemLines}\n`;
+            msg += `━━━━━━━━━━━━━━━━━━━━━━\n`;
+            msg += `Mohon info total biaya perakitan dan ongkir ke *${state.customer.city}* ya kak. Terima kasih!`;
+
+            return msg;
+        }
+
+        function buildOwnerKitchenNote(orderRecord) {
+            let lines = `*CATATAN DAPUR OWNER — ${orderRecord.orderId}*\n`;
+            lines += `Waktu: ${orderRecord.createdAt}\n`;
+            lines += `Pelanggan: ${orderRecord.customerName} (${orderRecord.customerCity})\n`;
+            lines += `Pembayaran: ${orderRecord.paymentOption}\n`;
+            lines += `------------------------------------\n`;
+            orderRecord.items.forEach((it, i) => {
+                lines += `${i + 1}. ${it.title} (${it.qty}x)\n`;
+                if (it.rawIdea) {
+                    lines += `   Ide: "${it.rawIdea}"\n`;
+                }
+                if (it.secretComponents && it.secretComponents.length) {
+                    lines += `   Belanja Komponen:\n`;
+                    it.secretComponents.forEach(c => {
+                        lines += `   - ${c}\n`;
+                    });
+                }
+            });
+            lines += `------------------------------------\n`;
+            lines += `Estimasi Modal + Buffer: ${formatRupiah(orderRecord.totalModal)}\n`;
+            lines += `Target Cuan Bersih: ${formatRupiah(orderRecord.totalProfit)}\n`;
+            lines += `Rekomendasi Harga Jual: ${formatRupiah(orderRecord.totalSelling)}${orderRecord.maxSelling && orderRecord.maxSelling > orderRecord.totalSelling ? ' - ' + formatRupiah(orderRecord.maxSelling) : ''}`;
+            return lines;
+        }
+
+        window.processCustomerCheckout = function() {
+            if (!state.customer.name.trim() || !state.customer.city.trim()) {
+                showToast('Lengkapi nama dan wilayah pengiriman Jabodetabek terlebih dahulu.', 'error');
+                return;
+            }
+            if (state.cart.length === 0) {
+                showToast('Daftar pesanan masih kosong.', 'error');
+                return;
+            }
+
+            const now = new Date();
+            const orderId = `KOVA-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}`;
+            const totals = getCartTotals();
+
+            const orderRecord = {
+                orderId: orderId,
+                status: 'Menunggu Konfirmasi WA',
+                createdAt: now.toLocaleString('id-ID'),
+                customerName: state.customer.name.trim(),
+                customerCity: state.customer.city.trim(),
+                paymentOption: state.paymentOption,
+                totalSelling: totals.selling,
+                maxSelling: totals.maxSelling,
+                totalModal: totals.modal,
+                totalProfit: totals.profit,
+                items: JSON.parse(JSON.stringify(state.cart))
+            };
+
+            state.recordedOrders.unshift(orderRecord);
+            saveStorage('kova_owner_orders', state.recordedOrders);
+
+            const waMessage = buildPublicCustomerReceipt(orderId);
+            const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMessage)}`;
+
+            state.receiptModal = {
+                orderId: orderId,
+                waMessage: waMessage,
+                waUrl: waUrl
+            };
+
+            state.cart = [];
+            state.cartOpen = false;
+            renderApp();
+            window.open(waUrl, '_blank');
+        };
+
+        // ==================== DEV / OWNER HELPERS ====================
+        window.exitDevMode = function() {
+            state.devModeActive = false;
+            state.activeTab = 'catalog';
+            showToast('Keluar dari Dev Mode.', 'info');
+            renderApp();
+        };
+
+        window.updateDevCalc = function(field, value) {
+            state.devCalc[field] = Math.max(0, Number(value) || 0);
+            renderApp();
+        };
+
+        window.copyOwnerOrderNote = function(orderId) {
+            const ord = state.recordedOrders.find(o => o.orderId === orderId);
+            if (!ord) return;
+            window.copyTextFallback(buildOwnerKitchenNote(ord));
+        };
+
+        window.openOwnerSelfChat = function(orderId) {
+            const ord = state.recordedOrders.find(o => o.orderId === orderId);
+            if (!ord) return;
+            const note = buildOwnerKitchenNote(ord);
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(note)}`, '_blank');
+        };
+
+        window.clearOwnerLogs = function() {
+            state.recordedOrders = [];
+            saveStorage('kova_owner_orders', []);
+            showToast('Riwayat catatan dapur dibersihkan.', 'info');
+            renderApp();
+        };
+
+        // ==================== RENDER UI ====================
+        function renderApp() {
+            syncDeviceInfo();
+            applyThemeClass();
+            const app = document.getElementById('app');
+            if (!app) return;
+
+            const categories = ['Semua', 'Keamanan', 'Kontrol Jarak Jauh', 'Otomasi', 'Edukasi'];
+            const filteredPackages = PACKAGES.filter(pkg => {
+                const matchCat = state.selectedCategory === 'Semua' || pkg.category === state.selectedCategory;
+                const q = state.searchQuery.toLowerCase();
+                const matchSearch = pkg.title.toLowerCase().includes(q) || pkg.summary.toLowerCase().includes(q);
+                return matchCat && matchSearch;
+            });
+
+            const cartTotals = getCartTotals();
+            const calcRecommendedSell = Math.ceil(
+                (state.devCalc.componentCost + state.devCalc.consumablesBuffer + state.devCalc.procurementShipping + state.devCalc.targetProfit) / 5000
+            ) * 5000;
+
+            app.innerHTML = `
+                ${state.sidebarOpen ? `<div class="backdrop mobile-only" onclick="state.sidebarOpen = false; renderApp();"></div>` : ''}
+
+                <!-- SIDEBAR -->
+                <aside class="sidebar ${state.sidebarOpen ? 'open' : ''}">
+                    <div>
+                        <div class="brand-row">
+                            <div class="brand-box">
+                                <div class="brand-logo">K</div>
+                                <div>
+                                    <div class="brand-title">KOVA ROBOTICS</div>
+                                    <div class="brand-sub">Custom IoT &amp; Otomasi</div>
+                                </div>
+                            </div>
+                            <button class="icon-btn mobile-only" onclick="state.sidebarOpen = false; renderApp();" aria-label="Tutup Menu">&#10005;</button>
+                        </div>
+
+                        <nav class="nav-list">
+                            <button class="nav-item ${state.activeTab === 'catalog' ? 'active-blue' : ''}" onclick="state.activeTab = 'catalog'; state.sidebarOpen = false; renderApp();">
+                                <span class="nav-left">&#9783; Katalog Paket</span>
+                            </button>
+
+                            <button class="nav-item ${state.activeTab === 'custom' ? 'active-red' : ''}" onclick="state.activeTab = 'custom'; state.sidebarOpen = false; renderApp();">
+                                <span class="nav-left">&#9881; Request Alat Custom</span>
+                            </button>
+
+                            <button class="nav-item ${state.activeTab === 'guide' ? 'active-blue' : ''}" onclick="state.activeTab = 'guide'; state.sidebarOpen = false; renderApp();">
+                                <span class="nav-left">&#9432; Cara Pemesanan</span>
+                            </button>
+
+                            ${state.devModeActive ? `
+                                <button class="nav-item ${state.activeTab === 'dev' ? 'active-dev' : ''}" onclick="state.activeTab = 'dev'; state.sidebarOpen = false; renderApp();">
+                                    <span class="nav-left">&#9000; Dev / Owner Mode</span>
+                                    <span class="badge-count">${state.recordedOrders.length}</span>
+                                </button>
+                            ` : ''}
+                        </nav>
+                    </div>
+
+                    <div class="sidebar-footer">
+                        <div class="customer-card">
+                            <div class="customer-card-top">
+                                <span class="label-micro">Data Pemesan</span>
+                                <button class="link-btn" onclick="state.welcomeModalOpen = true; renderApp();">Ubah</button>
+                            </div>
+                            <div class="customer-name">${state.customer.name || 'Belum diisi'}</div>
+                            <div class="customer-city">&#9679; ${state.customer.city || 'Wilayah Jabodetabek'}</div>
+                        </div>
+
+                        <div class="device-row">
+                            <span>Tampilan Adaptif</span>
+                            <span class="device-pill" id="device-badge-text">${state.deviceType}</span>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- MAIN AREA -->
+                <main class="main-area">
+                    <header class="topbar">
+                        <div class="topbar-left">
+                            <button class="icon-btn mobile-only" onclick="state.sidebarOpen = true; renderApp();" aria-label="Buka Menu">&#9776;</button>
+                            <div>
+                                <h1 class="page-title">
+                                    ${state.activeTab === 'catalog' ? 'Katalog Paket Perakitan' : ''}
+                                    ${state.activeTab === 'custom' ? 'Request Alat Custom' : ''}
+                                    ${state.activeTab === 'guide' ? 'Alur Pemesanan &amp; Pengerjaan' : ''}
+                                    ${state.activeTab === 'dev' ? 'Catatan Dapur &amp; Kalkulator Margin' : ''}
+                                </h1>
+                                <p class="page-subtitle">Pengiriman khusus area Jabodetabek &bull; Estimasi pengerjaan 4–7 hari kerja</p>
+                            </div>
+                        </div>
+
+                        <div class="topbar-actions">
+                            <button class="btn btn-outline" onclick="toggleDarkMode()">
+                                ${state.darkMode ? '&#9728; Terang' : '&#9790; Gelap'}
+                            </button>
+
+                            ${state.devModeActive ? `
+                                <button class="btn btn-red" onclick="exitDevMode()">Keluar Dev</button>
+                            ` : ''}
+
+                            <button class="btn btn-primary" onclick="state.cartOpen = true; renderApp();">
+                                <span>Pesanan</span>
+                                <span class="badge-count">${cartTotals.qty}</span>
+                            </button>
+                        </div>
+                    </header>
+
+                    <div class="container">
+
+                        <!-- TAB 1: KATALOG PAKET -->
+                        ${state.activeTab === 'catalog' ? `
+                            <section class="surface-box hero-box">
+                                <div class="status-pill">
+                                    <span class="dot-green"></span>
+                                    Slot PO Minggu Ini Tersedia &bull; Jabodetabek
+                                </div>
+                                <h2 class="hero-title">Jasa Rakit Perangkat Otomasi &amp; Proyek Mikrokontroler Siap Pakai</h2>
+                                <p class="hero-desc">
+                                    Pilih paket di bawah atau ajukan kebutuhan custom sesuai proyekmu. Seluruh alat dirakit rapi, diuji sebelum dikirim, dan rincian biaya dikonfirmasi langsung lewat WhatsApp.
+                                </p>
+                                <div class="hero-actions">
+                                    <button class="btn btn-red" onclick="state.activeTab = 'custom'; renderApp();">Ajukan Request Custom</button>
+                                    <button class="btn btn-outline" onclick="state.activeTab = 'guide'; renderApp();">Lihat Cara Order</button>
+                                </div>
+                            </section>
+
+                            <div class="filter-bar">
+                                <div class="chip-row">
+                                    ${categories.map(cat => `
+                                        <button class="chip ${state.selectedCategory === cat ? 'active' : ''}" onclick="state.selectedCategory = '${cat}'; renderApp();">
+                                            ${cat}
+                                        </button>
+                                    `).join('')}
+                                </div>
+
+                                <input
+                                    type="text"
+                                    class="search-input"
+                                    placeholder="Cari jenis alat..."
+                                    value="${state.searchQuery}"
+                                    oninput="state.searchQuery = this.value; renderApp();"
+                                />
+                            </div>
+
+                            <div class="product-grid">
+                                ${filteredPackages.map(pkg => `
+                                    <article class="product-card">
+                                        <div>
+                                            <div class="card-media">
+                                                <img
+                                                    src="${pkg.image}"
+                                                    alt="${pkg.title}"
+                                                    onerror="this.src='https://placehold.co/600x400/1e293b/f8fafc?text=Kova+Robotics'"
+                                                />
+                                                <span class="card-badge">${pkg.badge}</span>
+                                            </div>
+
+                                            <div class="card-body">
+                                                <div class="card-cat">${pkg.category}</div>
+                                                <h3 class="card-title">${pkg.title}</h3>
+                                                <p class="card-desc">${pkg.summary}</p>
+
+                                                <div class="feature-box">
+                                                    <div class="feature-heading">Fitur Utama:</div>
+                                                    ${pkg.publicFeatures.slice(0, 3).map(feat => `
+                                                        <div class="feature-item">
+                                                            <span class="check-mark">&#10003;</span>
+                                                            <span>${feat}</span>
+                                                        </div>
+                                                    `).join('')}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="card-footer">
+                                            <div class="price-info-bar">
+                                                <span>Rincian Biaya</span>
+                                                <span>Tanya via WhatsApp</span>
+                                            </div>
+                                            <button class="btn btn-primary btn-full" onclick="addPackageToCart('${pkg.id}')">
+                                                + Pilih Paket Ini
+                                            </button>
+                                        </div>
+                                    </article>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+
+                        <!-- TAB 2: REQUEST ALAT CUSTOM -->
+                        ${state.activeTab === 'custom' ? `
+                            <div class="two-col-grid custom-split">
+                                <div class="surface-box">
+                                    <div class="status-pill" style="background-color: var(--accent-red-soft); border-color: var(--accent-red-border); color: var(--accent-red);">
+                                        Perakitan Sesuai Kebutuhan
+                                    </div>
+                                    <h2 class="hero-title" style="font-size: 22px;">Ceritakan Alat yang Ingin Dibuat</h2>
+                                    <p class="hero-desc" style="margin-bottom: 16px;">
+                                        Jelaskan cara kerja alat yang kamu butuhkan. Sistem akan menyusun ringkasan spesifikasi fungsionalnya untuk kamu ajukan ke WhatsApp kami.
+                                    </p>
+
+                                    <div class="field-group">
+                                        <label class="field-label">Deskripsi Cara Kerja Alat</label>
+                                        <textarea
+                                            class="field-control"
+                                            placeholder="Tuliskan cara kerja alat yang diinginkan..."
+                                            oninput="state.customForm.idea = this.value"
+                                        >${state.customForm.idea}</textarea>
+                                    </div>
+
+                                    <button class="btn btn-primary" onclick="runCustomEstimate()">
+                                        Susun Ringkasan Spesifikasi
+                                    </button>
+                                </div>
+
+                                <div class="surface-box">
+                                    <h3 class="card-title" style="padding-bottom: 12px; border-bottom: 1px solid var(--border-card); margin-bottom: 14px;">
+                                        Hasil Ringkasan Request
+                                    </h3>
+
+                                    ${state.customForm.estimate ? `
+                                        <div style="display: flex; flex-direction: column; gap: 14px;">
+                                            <div style="padding: 14px; border-radius: 14px; background-color: var(--primary-soft); border: 1px solid var(--primary-border);">
+                                                <div style="font-size: 12px; font-weight: 800; color: var(--primary); margin-bottom: 4px;">${state.customForm.estimate.projectTitle}</div>
+                                                <div style="font-size: 12.5px; color: var(--text-muted); font-style: italic;">"${state.customForm.estimate.rawIdea}"</div>
+                                            </div>
+
+                                            <div class="feature-box" style="border-top: none; padding-top: 0;">
+                                                <div class="feature-heading">Cakupan Pengerjaan:</div>
+                                                ${state.customForm.estimate.publicFeatures.map(f => `
+                                                    <div class="feature-item">
+                                                        <span class="check-mark">&#10003;</span>
+                                                        <span>${f}</span>
+                                                    </div>
+                                                `).join('')}
+                                            </div>
+
+                                            <div class="notice-box">
+                                                <strong>Catatan Biaya:</strong> Total biaya perakitan dan ongkos kirim ke wilayah <strong>${state.customer.city || 'Jabodetabek'}</strong> akan diinformasikan secara rinci melalui WhatsApp sebelum pembayaran DP.
+                                            </div>
+
+                                            <button class="btn btn-red btn-full" onclick="addEstimateToCart()">
+                                                Masukkan ke Daftar Pesanan
+                                            </button>
+                                        </div>
+                                    ` : `
+                                        <p class="card-desc" style="text-align: center; padding: 32px 12px;">
+                                            Belum ada spesifikasi yang disusun. Isi deskripsi di samping lalu klik tombol proses.
+                                        </p>
+                                    `}
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        <!-- TAB 3: CARA PEMESANAN -->
+                        ${state.activeTab === 'guide' ? `
+                            <div class="two-col-grid equal-split">
+                                <div class="surface-box">
+                                    <div class="step-num">1</div>
+                                    <h3 class="card-title" style="margin-bottom: 8px;">Pilih Paket atau Ajukan Custom</h3>
+                                    <p class="card-desc">
+                                        Pilih paket yang tersedia di katalog atau tuliskan deskripsi alat custom yang kamu inginkan, lalu kirimkan formulir pesanan ke WhatsApp kami.
+                                    </p>
+                                </div>
+
+                                <div class="surface-box">
+                                    <div class="step-num" style="background-color: var(--accent-red-soft); border-color: var(--accent-red-border); color: var(--accent-red);">2</div>
+                                    <h3 class="card-title" style="margin-bottom: 8px;">Konfirmasi Rincian Biaya di WhatsApp</h3>
+                                    <p class="card-desc">
+                                        Admin akan mengecek kebutuhan perangkat dan menginformasikan total biaya pasti beserta ongkos kirim ke wilayah Jabodetabek tujuanmu.
+                                    </p>
+                                </div>
+
+                                <div class="surface-box">
+                                    <div class="step-num">3</div>
+                                    <h3 class="card-title" style="margin-bottom: 8px;">Pembayaran DP 50% &amp; Perakitan (4–7 Hari)</h3>
+                                    <p class="card-desc">
+                                        Setelah sepakat dan DP 50% diterima, kami langsung menyiapkan bahan, merakit rangkaian, menulis kode program, dan menguji alat hingga berjalan normal.
+                                    </p>
+                                </div>
+
+                                <div class="surface-box">
+                                    <div class="step-num" style="background-color: var(--success-soft); border-color: var(--success); color: var(--success);">4</div>
+                                    <h3 class="card-title" style="margin-bottom: 8px;">Video Uji Coba &amp; Pengiriman</h3>
+                                    <p class="card-desc">
+                                        Kami kirimkan video bukti alat berfungsi sebelum pelunasan sisa pembayaran dan pengiriman paket ke alamat Jabodetabek kamu.
+                                    </p>
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        <!-- TAB 4: DEV / OWNER MODE -->
+                        ${state.activeTab === 'dev' && state.devModeActive ? `
+                            <div class="surface-box" style="display: flex; flex-direction: column; gap: 18px;">
+                                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--border-card); padding-bottom: 14px;">
+                                    <div>
+                                        <div class="label-micro" style="color: var(--accent-red);">Internal Owner Tools</div>
+                                        <h2 class="card-title" style="font-size: 18px;">Kalkulator Modal + Buffer Anti Tekor</h2>
+                                    </div>
+                                    <span class="status-pill" style="margin-bottom: 0; background-color: var(--success-soft); border-color: var(--success); color: var(--success);">
+                                        Target Cuan Bersih: ${formatRupiah(state.devCalc.targetProfit)}
+                                    </span>
+                                </div>
+
+                                <div class="dev-grid-4">
+                                    <div class="field-group" style="margin-bottom: 0;">
+                                        <label class="field-label">Modal Komponen Utama (Rp)</label>
+                                        <input type="number" class="field-control" value="${state.devCalc.componentCost}" oninput="updateDevCalc('componentCost', this.value)" />
+                                    </div>
+                                    <div class="field-group" style="margin-bottom: 0;">
+                                        <label class="field-label">Buffer Kabel, Box &amp; Cadangan (Rp)</label>
+                                        <input type="number" class="field-control" value="${state.devCalc.consumablesBuffer}" oninput="updateDevCalc('consumablesBuffer', this.value)" />
+                                    </div>
+                                    <div class="field-group" style="margin-bottom: 0;">
+                                        <label class="field-label">Ongkir Belanja Bahan (Rp)</label>
+                                        <input type="number" class="field-control" value="${state.devCalc.procurementShipping}" oninput="updateDevCalc('procurementShipping', this.value)" />
+                                    </div>
+                                    <div class="field-group" style="margin-bottom: 0;">
+                                        <label class="field-label">Cuan Bersih Jasa Rakit (Rp)</label>
+                                        <input type="number" class="field-control" value="${state.devCalc.targetProfit}" oninput="updateDevCalc('targetProfit', this.value)" />
+                                    </div>
+                                </div>
+
+                                <div class="dev-summary-bar">
+                                    <div>
+                                        <div style="font-size: 11.5px; color: #94a3b8;">Rekomendasi Harga Jual ke Pelanggan (Belum Termasuk Ongkir):</div>
+                                        <div class="font-mono" style="font-size: 22px; font-weight: 800; color: #34d399;">${formatRupiah(calcRecommendedSell)}</div>
+                                    </div>
+                                    <div style="font-size: 12px; color: #cbd5e1;">
+                                        Total Modal + Buffer: <strong>${formatRupiah(state.devCalc.componentCost + state.devCalc.consumablesBuffer + state.devCalc.procurementShipping)}</strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="surface-box">
+                                <h3 class="card-title" style="margin-bottom: 14px;">Tabel Referensi Paket &amp; Daftar Belanja Komponen</h3>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Nama Paket</th>
+                                                <th>Komponen Rahasia</th>
+                                                <th>Est. Modal</th>
+                                                <th>Harga Jual</th>
+                                                <th>Cuan Bersih</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${PACKAGES.map(p => `
+                                                <tr>
+                                                    <td style="font-weight: 700;">${p.title}</td>
+                                                    <td>${p.secretComponents.map(c => `<div>&bull; ${c}</div>`).join('')}</td>
+                                                    <td class="font-mono">${formatRupiah(p.modalCost)}</td>
+                                                    <td class="font-mono" style="font-weight: 700; color: var(--primary);">${formatRupiah(p.price)}</td>
+                                                    <td class="font-mono" style="font-weight: 700; color: var(--success);">${formatRupiah(p.price - p.modalCost)}</td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="surface-box">
+                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+                                    <h3 class="card-title">Catatan Dapur Pesanan Masuk (${state.recordedOrders.length})</h3>
+                                    ${state.recordedOrders.length > 0 ? `<button class="link-btn" style="color: var(--accent-red);" onclick="clearOwnerLogs()">Bersihkan Log</button>` : ''}
+                                </div>
+
+                                ${state.recordedOrders.length === 0 ? `
+                                    <p class="card-desc">Belum ada pesanan atau simulasi custom yang tercatat.</p>
+                                ` : `
+                                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                                        ${state.recordedOrders.map(ord => `
+                                            <div class="customer-card" style="display: flex; flex-direction: column; gap: 10px;">
+                                                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+                                                    <div>
+                                                        <span class="font-mono" style="font-size: 11px; font-weight: 700; background: #0f172a; color: #fff; padding: 3px 8px; border-radius: 6px;">${ord.orderId}</span>
+                                                        <strong style="margin-left: 6px; font-size: 13px;">${ord.customerName}</strong>
+                                                        <span style="font-size: 12px; color: var(--text-muted);">(${ord.customerCity})</span>
+                                                    </div>
+                                                    <span style="font-size: 11px; font-weight: 700; color: var(--primary);">${ord.status}</span>
+                                                </div>
+
+                                                <div style="font-size: 12px; color: var(--text-muted);">
+                                                    ${ord.items.map(it => `
+                                                        <div>
+                                                            <strong style="color: var(--text-main);">${it.title} (${it.qty}x)</strong>
+                                                            ${it.rawIdea ? `<div style="font-style: italic;">Ide: "${it.rawIdea}"</div>` : ''}
+                                                            <div>Komponen: ${(it.secretComponents || []).join(', ')}</div>
+                                                        </div>
+                                                    `).join('')}
+                                                </div>
+
+                                                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border-card); font-size: 12px;">
+                                                    <div class="font-mono">
+                                                        Modal: <strong>${formatRupiah(ord.totalModal)}</strong> &bull;
+                                                        Cuan: <strong style="color: var(--success);">${formatRupiah(ord.totalProfit)}</strong> &bull;
+                                                        Jual: <strong style="color: var(--primary);">${formatRupiah(ord.totalSelling)}</strong>
+                                                    </div>
+                                                    <div style="display: flex; gap: 8px;">
+                                                        <button class="btn btn-outline" style="padding: 6px 12px; font-size: 11.5px;" onclick="copyOwnerOrderNote('${ord.orderId}')">Salin Catatan</button>
+                                                        <button class="btn btn-green" style="padding: 6px 12px; font-size: 11.5px;" onclick="openOwnerSelfChat('${ord.orderId}')">Chat Diri Sendiri</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                `}
+                            </div>
+                        ` : ''}
+
+                    </div>
+                </main>
+
+                <!-- DRAWER DAFTAR PESANAN -->
+                ${state.cartOpen ? `
+                    <div class="drawer-overlay">
+                        <div class="drawer-panel">
+                            <div>
+                                <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--border-card); margin-bottom: 16px;">
+                                    <h3 class="card-title" style="font-size: 18px;">Daftar Pesanan</h3>
+                                    <button class="icon-btn" onclick="state.cartOpen = false; renderApp();">&#10005;</button>
+                                </div>
+
+                                ${state.cart.length === 0 ? `
+                                    <div style="text-align: center; padding: 48px 12px;">
+                                        <p style="font-size: 14px; font-weight: 700; margin-bottom: 6px;">Daftar pesanan masih kosong.</p>
+                                        <p class="card-desc">Pilih paket di katalog atau ajukan request custom terlebih dahulu.</p>
+                                    </div>
+                                ` : `
+                                    <div style="margin-bottom: 16px;">
+                                        ${state.cart.map(item => `
+                                            <div class="cart-item">
+                                                <div style="min-width: 0;">
+                                                    <div style="font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.title}</div>
+                                                    ${item.isCustom && item.rawIdea ? `<div style="font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">"${item.rawIdea}"</div>` : ''}
+                                                    <div style="font-size: 11px; font-weight: 700; color: var(--primary); margin-top: 2px;">Konfirmasi harga via WA</div>
+                                                </div>
+                                                <div class="qty-controls">
+                                                    <button class="qty-btn" onclick="updateCartQuantity('${item.id}', -1)">-</button>
+                                                    <span style="font-size: 12.5px; font-weight: 800; width: 18px; text-align: center;">${item.qty}</span>
+                                                    <button class="qty-btn" onclick="updateCartQuantity('${item.id}', 1)">+</button>
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+
+                                    <div style="padding-top: 14px; border-top: 1px solid var(--border-card);">
+                                        <div style="font-size: 13px; font-weight: 800; margin-bottom: 12px;">Informasi Pengiriman (Jabodetabek)</div>
+
+                                        <div class="field-group">
+                                            <label class="field-label">Nama Lengkap / Panggilan</label>
+                                            <input type="text" class="field-control" placeholder="Masukkan nama..." value="${state.customer.name}" oninput="updateCustomerField('name', this.value)" />
+                                        </div>
+
+                                        <div class="field-group">
+                                            <label class="field-label">Wilayah Tujuan (Jabodetabek)</label>
+                                            <select class="field-control" onchange="updateCustomerField('city', this.value)">
+                                                <option value="" ${!state.customer.city ? 'selected' : ''}>Pilih wilayah Jabodetabek...</option>
+                                                ${JABODETABEK_AREAS.map(area => `<option value="${area}" ${state.customer.city === area ? 'selected' : ''}>${area}</option>`).join('')}
+                                            </select>
+                                        </div>
+
+                                        <div class="field-group">
+                                            <label class="field-label">Catatan Tambahan (Opsional)</label>
+                                            <input type="text" class="field-control" placeholder="Tambahkan catatan jika perlu..." value="${state.customer.notes}" oninput="updateCustomerField('notes', this.value)" />
+                                        </div>
+
+                                        <div class="field-group" style="margin-bottom: 0;">
+                                            <label class="field-label">Opsi Pembayaran</label>
+                                            <select class="field-control" onchange="state.paymentOption = this.value">
+                                                <option value="DP 50% (Sisa saat siap kirim)" ${state.paymentOption.startsWith('DP') ? 'selected' : ''}>DP 50% (Sisa saat siap kirim)</option>
+                                                <option value="Lunas di Awal" ${state.paymentOption.startsWith('Lunas') ? 'selected' : ''}>Lunas di Awal</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                `}
+                            </div>
+
+                            ${state.cart.length > 0 ? `
+                                <div style="padding-top: 16px; border-top: 1px solid var(--border-card); margin-top: 18px; display: flex; flex-direction: column; gap: 10px;">
+                                    <p style="font-size: 11.5px; line-height: 1.5; color: var(--text-muted);">
+                                        Rincian harga perakitan dan ongkos kirim ke <strong>${state.customer.city || 'Jabodetabek'}</strong> akan dikonfirmasi admin melalui WhatsApp setelah formulir terkirim.
+                                    </p>
+                                    <button class="btn btn-green btn-full" onclick="processCustomerCheckout()">
+                                        Tanyakan Biaya &amp; Pesan via WA
+                                    </button>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                ` : ''}
+
+                <!-- MODAL SAPAAN AWAL -->
+                ${state.welcomeModalOpen ? `
+                    <div class="modal-overlay">
+                        <div class="modal-card">
+                            <div>
+                                <div class="status-pill" style="margin-bottom: 8px;">KOVA ROBOTICS</div>
+                                <h3 class="card-title" style="font-size: 20px; margin-bottom: 6px;">Data Pemesan</h3>
+                                <p class="card-desc">
+                                    Lengkapi nama dan wilayah pengiriman Jabodetabek untuk mempermudah pembuatan format pesanan ke WhatsApp.
+                                </p>
+                            </div>
+
+                            <form onsubmit="saveCustomerProfile(event)">
+                                <div class="field-group">
+                                    <label class="field-label">Nama Pemesan</label>
+                                    <input id="welcome-name" type="text" class="field-control" placeholder="Masukkan nama..." value="${state.customer.name}" />
+                                </div>
+
+                                <div class="field-group">
+                                    <label class="field-label">Wilayah Pengiriman (Jabodetabek)</label>
+                                    <select id="welcome-city" class="field-control">
+                                        <option value="" ${!state.customer.city ? 'selected' : ''}>Pilih wilayah Jabodetabek...</option>
+                                        ${JABODETABEK_AREAS.map(area => `<option value="${area}" ${state.customer.city === area ? 'selected' : ''}>${area}</option>`).join('')}
+                                    </select>
+                                </div>
+
+                                <div style="display: flex; gap: 10px; padding-top: 4px;">
+                                    <button type="button" class="btn btn-outline" style="flex: 1;" onclick="skipWelcomeModal()">Nanti Saja</button>
+                                    <button type="submit" class="btn btn-primary" style="flex: 1.4;">Simpan &amp; Lanjut</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                ` : ''}
+
+                <!-- MODAL STRUK WHATSAPP -->
+                ${state.receiptModal ? `
+                    <div class="modal-overlay">
+                        <div class="modal-card">
+                            <div style="display: flex; align-items: center; justify-content: space-between;">
+                                <span class="status-pill font-mono" style="margin-bottom: 0;">${state.receiptModal.orderId}</span>
+                                <button class="icon-btn" onclick="state.receiptModal = null; renderApp();">&#10005;</button>
+                            </div>
+
+                            <div>
+                                <h3 class="card-title" style="font-size: 18px; margin-bottom: 4px;">Format Pesanan Siap Dikirim</h3>
+                                <p class="card-desc">Jika tab WhatsApp tidak terbuka otomatis, gunakan tombol di bawah atau salin format pesanan ini.</p>
+                            </div>
+
+                            <pre class="receipt-pre font-mono">${state.receiptModal.waMessage}</pre>
+
+                            <div style="display: flex; gap: 10px;">
+                                <button class="btn btn-outline" style="flex: 1;" onclick="copyTextFallback(state.receiptModal.waMessage)">Salin Format</button>
+                                <a href="${state.receiptModal.waUrl}" target="_blank" class="btn btn-green" style="flex: 1; text-decoration: none;">Buka WhatsApp</a>
+                            </div>
+                        </div>
+                    </div>
+                ` : ''}
+            `;
+        }
+
+        window.onload = function() {
+            syncDeviceInfo();
+            renderApp();
+        };
+    </script>
+</body>
+</html>
